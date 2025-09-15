@@ -6,10 +6,12 @@ import com.guru.jobportal.Exceptions.CustomExceptions.UserAlreadyExistException;
 import com.guru.jobportal.Model.User;
 import com.guru.jobportal.Service.UserService;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Optional;
 
 @Service
 @AllArgsConstructor
@@ -43,11 +45,18 @@ public class UserServiceImpl implements UserService {
     }
     /**********************************************/
     @Override
-    public ArrayList<User> getAll() {
+    public ArrayList<User> getAll(int pageNum, int pageSize,String sortBy,String sortOrder) {
         if(userDAO.findAll().isEmpty()) {
             throw new NoUserFoundException("There is no user..!");
         }
-        return (ArrayList<User>) userDAO.findAll();
+        Sort sort = Sort.by(sortBy);
+        if(sortOrder.equalsIgnoreCase("asc")) {
+            sort = sort.ascending();
+        }else{
+            sort = sort.descending();
+        }
+        Pageable pageable = PageRequest.of(pageNum-1, pageSize,sort);
+        return (ArrayList<User>)userDAO.findAll(pageable).getContent();
     }
     /**********************************************/
     @Override

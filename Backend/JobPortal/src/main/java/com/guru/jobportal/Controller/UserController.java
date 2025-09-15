@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+
 
 @Controller
 @RequestMapping("/app")
@@ -24,9 +26,14 @@ public class UserController{
     }
 
     @GetMapping("/all")
-    public ResponseEntity<String> getAllUsers() {
-        userServiceImpl.getAll();
-        return new ResponseEntity<>("All Users Fetched..!", HttpStatus.OK);
+    public ResponseEntity<ArrayList<User>> getAllUsers(@RequestParam(value = "pageNum",required = false,defaultValue="1") int pageNum,
+                                                       @RequestParam(value="pageSize",required = false,defaultValue="1") int pageSize,
+                                                       @RequestParam(required = false) String sortBy,
+                                                       @RequestParam (required = false)String sortOrder
+                                                       ) {
+
+        ArrayList<User> users=userServiceImpl.getAll(pageNum,pageSize,sortBy,sortOrder);
+        return new ResponseEntity<>(users, HttpStatus.OK);
     }
 
     @DeleteMapping("/delete/{id}")
